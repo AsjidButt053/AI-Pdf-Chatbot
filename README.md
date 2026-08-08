@@ -406,7 +406,7 @@ Software Engineering Student
 COMSATS University Islamabad, Sahiwal Campus
 
 - GitHub: https://github.com/AsjidButt053
-- LinkedIn: https://www.linkedin.com/in/muhammadasjidbutt
+- LinkedIn: https://www.linkedin.com/in/muhammad-asjid-butt/
 
 ---
 
