@@ -1,17 +1,30 @@
 import React, { useRef, useState } from "react";
+import {
+  UploadCloud, FileText, X, Loader2, CheckCircle2, Circle,
+  BookOpen, Scissors, Cpu, Database, Link2, AlertTriangle,
+} from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 import { uploadPdfs } from "../api.js";
 
 const STAGES = [
-  { key: "reading", label: "📖 Reading PDF(s)..." },
-  { key: "chunking", label: "✂️ Splitting into chunks..." },
-  { key: "embedding", label: "🧬 Creating embeddings..." },
-  { key: "indexing", label: "🗂️ Building FAISS index..." },
-  { key: "chain", label: "🔗 Setting up the conversational chain..." },
+  { key: "reading", label: "Reading PDF(s)", icon: BookOpen },
+  { key: "chunking", label: "Splitting into chunks", icon: Scissors },
+  { key: "embedding", label: "Creating embeddings", icon: Cpu },
+  { key: "indexing", label: "Building FAISS index", icon: Database },
+  { key: "chain", label: "Setting up the conversational chain", icon: Link2 },
 ];
+
+function formatBytes(bytes) {
+  if (!bytes) return "";
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(0)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
+}
 
 export default function UploadBox() {
   const { sessionId, settings, setProcessedFiles, setStats } = useApp();
+  const toast = useToast();
   const [files, setFiles] = useState([]);
   const [dragActive, setDragActive] = useState(false);
   const [stageIndex, setStageIndex] = useState(-1); // -1 = idle
@@ -23,9 +36,15 @@ export default function UploadBox() {
 
   const pickFiles = (fileList) => {
     const pdfFiles = Array.from(fileList).filter((f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
-    setFiles(pdfFiles);
+    setFiles((prev) => {
+      const existingNames = new Set(prev.map((f) => f.name));
+      const merged = [...prev, ...pdfFiles.filter((f) => !existingNames.has(f.name))];
+      return merged;
+    });
     setError("");
   };
+
+  const removeFile = (name) => setFiles((prev) => prev.filter((f) => f.name !== name));
 
   const clearTimers = () => {
     timersRef.current.forEach(clearTimeout);
@@ -34,8 +53,7 @@ export default function UploadBox() {
 
   const runStagedLoading = () => {
     // Simulated staged progress (the actual work happens server-side in one
-    // request; these stages give the user a sense of what's happening while
-    // they wait, mirroring the real pipeline order).
+    // request); mirrors the real pipeline order to keep the user informed.
     setStageIndex(0);
     const delays = [600, 900, 1400, 900, 500];
     let elapsed = 0;
@@ -66,15 +84,18 @@ export default function UploadBox() {
     try {
       const res = await uploadPdfs(sessionId, files, settings);
       clearTimers();
-      setStageIndex(STAGES.length); // mark all done
+      setStageIndex(STAGES.length);
       setProcessedFiles(res.processed_files);
       setStats({ totalPages: res.total_pages, totalChunks: res.total_chunks });
-      setTimeout(() => setStageIndex(-1), 900);
+      toast.success(`Indexed ${files.length} file${files.length > 1 ? "s" : ""} — ${res.total_chunks} chunks ready.`);
+      setTimeout(() => setStageIndex(-1), 700);
       setFiles([]);
     } catch (err) {
       clearTimers();
       setStageIndex(-1);
-      setError(err.message || "Something went wrong while processing your PDFs.");
+      const message = err.message || "Something went wrong while processing your PDFs.";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -91,13 +112,9 @@ export default function UploadBox() {
           pickFiles(e.dataTransfer.files);
         }}
       >
-        <div className="dz-emoji">📂</div>
-        <div className="dz-text">Drag &amp; drop your PDFs, or click to browse</div>
-        {files.length > 0 && (
-          <div className="dz-files">
-            {files.map((f) => f.name).join(", ")}
-          </div>
-        )}
+        <div className="dz-icon-wrap"><UploadCloud size={20} /></div>
+        <div className="dz-text">Drag &amp; drop PDFs, or click to browse</div>
+        <div className="dz-subtext">Multiple files supported</div>
         <input
           ref={inputRef}
           type="file"
@@ -108,25 +125,49 @@ export default function UploadBox() {
         />
       </div>
 
+      {files.length > 0 && (
+        <div className="file-chip-list">
+          {files.map((f) => (
+            <div className="file-chip" key={f.name}>
+              <FileText size={14} className="file-chip-icon" />
+              <span className="file-chip-name" title={f.name}>{f.name}</span>
+              <span style={{ color: "var(--text-subtle)", fontSize: "0.71rem", flexShrink: 0 }}>
+                {formatBytes(f.size)}
+              </span>
+              <button className="file-chip-remove" onClick={() => removeFile(f.name)} aria-label={`Remove ${f.name}`}>
+                <X size={13} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <button
         className="btn btn-primary btn-block"
-        style={{ marginTop: "0.6rem" }}
+        style={{ marginTop: "0.7rem" }}
         onClick={handleProcess}
         disabled={isProcessing}
       >
-        {isProcessing ? "Processing..." : "🚀 Process PDFs"}
+        {isProcessing ? <Loader2 size={15} className="spin" /> : <UploadCloud size={15} />}
+        {isProcessing ? "Processing..." : "Process PDFs"}
       </button>
 
       {isProcessing && (
         <div className="loading-stages">
-          {STAGES.map((stage, i) => (
-            <div
-              key={stage.key}
-              className={`loading-stage ${i === stageIndex ? "active" : ""} ${i < stageIndex ? "done" : ""}`}
-            >
-              {i < stageIndex ? "✅" : i === stageIndex ? "⏳" : "⬜"} {stage.label}
-            </div>
-          ))}
+          {STAGES.map((stage, i) => {
+            const StageIcon = stage.icon;
+            const isDone = i < stageIndex;
+            const isActive = i === stageIndex;
+            return (
+              <div key={stage.key} className={`loading-stage ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}>
+                <span className="stage-icon">
+                  {isDone ? <CheckCircle2 size={14} /> : isActive ? <Loader2 size={14} className="spin" /> : <Circle size={14} />}
+                </span>
+                <StageIcon size={13} style={{ opacity: 0.7 }} />
+                {stage.label}
+              </div>
+            );
+          })}
           <div className="progress-track">
             <div
               className="progress-fill"
@@ -136,7 +177,12 @@ export default function UploadBox() {
         </div>
       )}
 
-      {error && <div className="error-banner" style={{ margin: "0.6rem 0 0 0" }}>{error}</div>}
+      {error && (
+        <div className="error-banner" style={{ margin: "0.6rem 0 0 0" }}>
+          <AlertTriangle size={15} />
+          <span>{error}</span>
+        </div>
+      )}
     </div>
   );
 }

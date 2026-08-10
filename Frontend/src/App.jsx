@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Menu, Bot, FolderCheck } from "lucide-react";
 import { useApp } from "./context/AppContext.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import Hero from "./components/Hero.jsx";
@@ -19,8 +20,12 @@ export default function App() {
 
       <div className="main-area">
         <div className="topbar">
-          <button className="hamburger" onClick={() => setSidebarOpen(true)}>☰</button>
-          <span className="title">🤖 AI PDF Chatbot</span>
+          <button className="hamburger" onClick={() => setSidebarOpen(true)}>
+            <Menu size={19} />
+          </button>
+          <span className="title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+            <Bot size={17} /> AI PDF Chatbot
+          </span>
         </div>
 
         {processedFiles.length === 0 ? (
@@ -32,7 +37,7 @@ export default function App() {
             <SearchPanel />
             <div className="section-block" style={{ paddingBottom: 0 }}>
               <p className="indexed-caption" style={{ padding: 0 }}>
-                Currently indexed: {processedFiles.join(", ")}
+                <FolderCheck size={14} /> Currently indexed: {processedFiles.join(", ")}
               </p>
             </div>
           </>

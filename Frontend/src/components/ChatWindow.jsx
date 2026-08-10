@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Send } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 import { sendChat } from "../api.js";
 import ChatMessage from "./ChatMessage.jsx";
 
 export default function ChatWindow({ pendingQuestion, onConsumePending }) {
   const { sessionId, messages, setMessages, processedFiles } = useApp();
+  const toast = useToast();
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -19,7 +22,9 @@ export default function ChatWindow({ pendingQuestion, onConsumePending }) {
   const ask = async (question) => {
     if (!question.trim()) return;
     if (processedFiles.length === 0) {
-      setError("Please upload and process at least one PDF before asking questions.");
+      const msg = "Please upload and process at least one PDF before asking questions.";
+      setError(msg);
+      toast.error(msg);
       return;
     }
     setError("");
@@ -30,10 +35,9 @@ export default function ChatWindow({ pendingQuestion, onConsumePending }) {
       const res = await sendChat(sessionId, question);
       setMessages((m) => [...m, { role: "assistant", content: res.answer, sources: res.sources }]);
     } catch (err) {
-      setMessages((m) => [
-        ...m,
-        { role: "assistant", content: `⚠️ ${err.message || "Something went wrong."}`, sources: [] },
-      ]);
+      const msg = err.message || "Something went wrong.";
+      setMessages((m) => [...m, { role: "assistant", content: `Error: ${msg}`, sources: [] }]);
+      toast.error(msg);
     } finally {
       setSending(false);
     }
@@ -55,7 +59,7 @@ export default function ChatWindow({ pendingQuestion, onConsumePending }) {
   return (
     <div className="chat-window">
       <div className="chat-messages">
-      {(messages || []).map((msg, index) => (
+        {(messages || []).map((msg, index) => (
           <ChatMessage key={index} message={msg} />
         ))}
         {sending && (
@@ -66,8 +70,6 @@ export default function ChatWindow({ pendingQuestion, onConsumePending }) {
         <div ref={bottomRef} />
       </div>
 
-      {error && <div className="error-banner" style={{ margin: "0 0 0.6rem 0" }}>{error}</div>}
-
       <form className="chat-input-bar" onSubmit={handleSubmit}>
         <input
           type="text"
@@ -76,10 +78,9 @@ export default function ChatWindow({ pendingQuestion, onConsumePending }) {
           onChange={(e) => setInput(e.target.value)}
         />
         <button className="send-btn" type="submit" disabled={sending || !input.trim()}>
-          ➤
+          <Send size={17} />
         </button>
       </form>
     </div>
   );
 }
-

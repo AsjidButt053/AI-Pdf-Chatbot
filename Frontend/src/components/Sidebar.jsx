@@ -1,4 +1,8 @@
 import React from "react";
+import {
+  Bot, Sun, Moon, Brain, SlidersHorizontal, FolderOpen,
+  FileText, CheckCircle2, History, Trash2, ChevronRight,
+} from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import UploadBox from "./UploadBox.jsx";
 
@@ -24,7 +28,7 @@ export default function Sidebar() {
       <div className={`sidebar-backdrop ${sidebarOpen ? "open" : ""}`} onClick={() => setSidebarOpen(false)} />
       <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div className="brand">
-          <div className="logo">🤖</div>
+          <div className="logo"><Bot size={20} /></div>
           <div>
             <div className="title">AI PDF Chatbot</div>
             <div className="subtitle">Ask questions, get grounded answers</div>
@@ -32,11 +36,15 @@ export default function Sidebar() {
         </div>
 
         <button className="theme-toggle" onClick={toggleTheme}>
-          {theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode"}
+          {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+          {theme === "dark" ? "Light mode" : "Dark mode"}
         </button>
 
         <details className="settings-group" open>
-          <summary>🧠 Model</summary>
+          <summary>
+            <span className="summary-label"><Brain size={15} /> Model</span>
+            <ChevronRight size={15} className="chevron" />
+          </summary>
           <div className="field">
             <label>LLM Provider</label>
             <select value={settings.llmProvider} onChange={(e) => onProviderChange(e.target.value)}>
@@ -69,7 +77,10 @@ export default function Sidebar() {
         </details>
 
         <details className="settings-group">
-          <summary>📐 Embeddings &amp; chunking</summary>
+          <summary>
+            <span className="summary-label"><SlidersHorizontal size={15} /> Embeddings &amp; chunking</span>
+            <ChevronRight size={15} className="chevron" />
+          </summary>
           <div className="field">
             <label>Embeddings</label>
             <select value={settings.embeddingProvider} onChange={(e) => updateSetting("embeddingProvider", e.target.value)}>
@@ -106,17 +117,17 @@ export default function Sidebar() {
         </details>
 
         <div>
-          <p className="section-title">📂 Upload PDF</p>
+          <p className="section-title"><FolderOpen size={13} /> Upload PDF</p>
           <UploadBox />
         </div>
 
         {processedFiles.length > 0 && (
           <div>
-            <p className="section-title">📚 Indexed documents</p>
+            <p className="section-title"><FileText size={13} /> Indexed documents</p>
             {processedFiles.map((name) => (
               <div className="doc-badge" key={name}>
-                <span>📄 {name}</span>
-                <span className="doc-status">Indexed ✓</span>
+                <span className="doc-badge-name"><FileText size={14} /><span>{name}</span></span>
+                <span className="doc-status"><CheckCircle2 size={13} /> Indexed</span>
               </div>
             ))}
           </div>
@@ -124,7 +135,10 @@ export default function Sidebar() {
 
         {userQuestions.length > 0 && (
           <details className="settings-group">
-            <summary>🕐 History ({userQuestions.length})</summary>
+            <summary>
+              <span className="summary-label"><History size={15} /> History ({userQuestions.length})</span>
+              <ChevronRight size={15} className="chevron" />
+            </summary>
             <div style={{ maxHeight: 220, overflowY: "auto", marginTop: "0.4rem" }}>
               {userQuestions.slice().reverse().slice(0, 15).map((m, i) => (
                 <div key={i} className="doc-badge" title={m.content} style={{ cursor: "default" }}>
@@ -138,13 +152,13 @@ export default function Sidebar() {
         )}
 
         {messages.length > 0 && (
-          <button className="btn btn-block" onClick={() => setMessages([])}>
-            🗑️ Clear chat
+          <button className="btn btn-block btn-danger-ghost" onClick={() => setMessages([])}>
+            <Trash2 size={15} /> Clear chat
           </button>
         )}
 
         <div className="sidebar-dev-credit">
-          👨‍💻 Developed by <b>Muhammad Asjid Butt</b>
+          Developed by <b>Muhammad Asjid Butt</b>
         </div>
       </aside>
     </>
