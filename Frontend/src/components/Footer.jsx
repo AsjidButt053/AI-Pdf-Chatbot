@@ -28,7 +28,7 @@ export default function Footer() {
         <span className="badge">FAISS</span>
         <span className="badge">React</span>
       </div>
-      <div style={{ marginTop: "0.5rem" }}>Developed by Muhammad Asjid Butt</div>
+      <div style={{ marginTop: "0.5rem" }}></div>
     </div>
   );
 }
