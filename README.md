@@ -547,33 +547,7 @@ Users can search for keywords inside uploaded PDF documents.
 - Light Mode
 - Dark Mode
 
----
 
-# 📸 Screenshots
-
-Recommended screenshot directory:
-
-```text
-docs/
-├── home.png
-├── sidebar.png
-├── upload.png
-├── chat.png
-├── sources.png
-└── pdf-preview.png
-```
-
-Embed screenshots in this README when the files exist:
-
-```markdown
-![Main Interface](docs/home.png)
-![Sidebar and LLM Settings](docs/sidebar.png)
-![PDF Upload](docs/upload.png)
-![Chat Response](docs/chat.png)
-![PDF Preview](docs/pdf-preview.png)
-```
-
----
 
 # 🧪 Testing
 
